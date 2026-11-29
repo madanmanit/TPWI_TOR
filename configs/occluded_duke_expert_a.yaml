@@ -1,0 +1,141 @@
+# Reference expert configuration; local data/output paths generalized.
+project:
+  name: tor_reid
+  seed: 42
+  output_dir: ./outputs
+  experiment_name: occluded_duke_expert_a
+system:
+  device: cuda
+  num_workers: 8
+  pin_memory: true
+  cudnn_benchmark: true
+  mixed_precision: true
+  deterministic: false
+dataset:
+  name: occluded_duke
+  root: ./data
+  train_dir: ./data/Occluded_DukeMTMC/bounding_box_train
+  query_dir: ./data/Occluded_DukeMTMC/query
+  gallery_dir: ./data/Occluded_DukeMTMC/bounding_box_test
+  img_height: 256
+  img_width: 128
+  height: 256
+  width: 128
+  batch_size: 64
+  test_batch_size: 128
+  num_instances: 4
+  num_parts: 6
+  use_parsing: false
+  parsing_root: null
+  use_token_labels: false
+  token_label_root: null
+  num_workers: 4
+  sampler:
+    type: pk
+    num_instances: 4
+augmentation:
+  random_flip: true
+  padding: 10
+  random_crop: true
+  color_jitter: true
+  random_erasing: true
+  random_erasing_prob: 0.5
+  occlusion_aug: false
+  occlusion_prob: 0.3
+sampler:
+  name: random_identity
+model:
+  name: tor_reid
+  backbone: convnext_base
+  pretrained: true
+  img_size:
+  - 256
+  - 128
+  patch_size: 16
+  embed_dim: 1024
+  depth: 12
+  num_heads: 12
+  mlp_ratio: 4.0
+  qkv_bias: true
+  drop_rate: 0.0
+  attn_drop_rate: 0.0
+  drop_path_rate: 0.1
+  use_cls_token: true
+  use_bnneck: true
+  neck_feat: after
+  num_parts: 6
+  semantic_dim: 128
+  semantic_align:
+    enabled: true
+    mode: stripe
+    temperature: 1.0
+  reliability_head:
+    enabled: true
+    hidden_dim: 256
+    num_classes: 4
+  reasoning:
+    enabled: true
+    num_layers: 2
+    num_heads: 8
+    alpha_init: 1.0
+    beta_init: 1.0
+  token_pool:
+    enabled: true
+    use_weighted_pool: true
+    min_reliability: 0.0
+    type: full
+    sharpen_temp: 3.0
+    topk_ratio: 0.7
+  fusion:
+    enabled: true
+    type: weighted_sum
+  camera_embed:
+    enabled: true
+    num_cameras: 6
+  internal_parser:
+    enabled: false
+  token_layout:
+    mode: legacy
+loss:
+  id:
+    enabled: true
+    name: cross_entropy
+    label_smoothing: 0.1
+    weight: 1.0
+  triplet:
+    enabled: true
+    margin: 0.3
+    normalize_feature: true
+    weight: 1.0
+  occlusion:
+    enabled: true
+    weight: 0.5
+  semantic:
+    enabled: true
+    weight: 0.2
+  sparsity:
+    enabled: true
+    target_mean: 0.5
+    weight: 0.1
+optimizer:
+  name: adamw
+  lr: 0.0003
+  weight_decay: 0.0001
+  backbone_lr_mult: 0.1
+scheduler:
+  name: warmup_cosine
+  max_epochs: 120
+  warmup_epochs: 10
+  min_lr: 1.0e-06
+train:
+  print_freq: 20
+  eval_freq: 10
+  save_freq: 10
+  clip_grad: 5.0
+  resume: null
+evaluation:
+  use_rerank: false
+  normalize_feature: true
+  rerank_k1: 20
+  rerank_k2: 6
+  rerank_lambda: 0.3

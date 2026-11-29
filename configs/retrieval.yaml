@@ -1,0 +1,20 @@
+# Source-selected QG setting and historical exploratory target setting.
+# These are parameter examples, not benchmark results.
+source_selected:
+  q_topk_ratio: 0.50
+  g_topk_ratio: 0.80
+  q_rel_thresh: 0.0
+  g_rel_thresh: 0.0
+  rel_power: 2.0
+  symmetric_weight: 0.0
+  spatial_weight: 0.0
+  fusion_lambda: 0.50
+historical_occluded_reid:
+  q_topk_ratio: 0.45
+  g_topk_ratio: 0.80
+  q_rel_thresh: 0.35
+  g_rel_thresh: 0.20
+  rel_power: 2.0
+  symmetric_weight: 0.0
+  spatial_weight: 0.0
+  fusion_lambda: 0.90

@@ -1,0 +1,414 @@
+# Reference expert configuration; local data/output paths generalized.
+project:
+  name: tor_reid
+  seed: 42
+  output_dir: ./outputs
+  experiment_name: market1501_expert_a
+system:
+  device: cuda
+  num_workers: 8
+  pin_memory: true
+  cudnn_benchmark: true
+  mixed_precision: true
+  deterministic: false
+dataset:
+  name: market1501
+  root: ./data
+  train_dir: ./data/Market-1501-v15.09.15/bounding_box_train
+  query_dir: ./data/Market-1501-v15.09.15/query
+  gallery_dir: ./data/Market-1501-v15.09.15/bounding_box_test
+  img_height: 256
+  img_width: 128
+  height: 256
+  width: 128
+  batch_size: 64
+  test_batch_size: 128
+  num_instances: 4
+  num_parts: 6
+  use_parsing: false
+  parsing_root: null
+  use_token_labels: false
+  token_label_root: null
+  experiment_name: market1501
+  num_workers: 4
+  sampler:
+    type: pk
+    num_instances: 4
+augmentation:
+  random_flip: true
+  padding: 10
+  random_crop: true
+  color_jitter: true
+  random_erasing: true
+  random_erasing_prob: 0.5
+  occlusion_aug: false
+  occlusion_prob: 0.3
+sampler:
+  name: random_identity
+model:
+  name: tor_reid
+  backbone: convnext_base
+  pretrained: true
+  img_size:
+  - 256
+  - 128
+  patch_size: 16
+  embed_dim: 1024
+  depth: 12
+  num_heads: 12
+  mlp_ratio: 4.0
+  qkv_bias: true
+  drop_rate: 0.0
+  attn_drop_rate: 0.0
+  drop_path_rate: 0.1
+  use_cls_token: true
+  use_bnneck: true
+  neck_feat: after
+  num_parts: 6
+  semantic_dim: 128
+  semantic_align:
+    enabled: true
+    mode: stripe
+    temperature: 1.0
+  reliability_head:
+    enabled: true
+    hidden_dim: 256
+    num_classes: 4
+  reasoning:
+    enabled: true
+    num_layers: 2
+    num_heads: 8
+    alpha_init: 1.0
+    beta_init: 1.0
+  token_pool:
+    enabled: true
+    use_weighted_pool: true
+    min_reliability: 0.0
+    type: full
+    sharpen_temp: 3.0
+    topk_ratio: 0.7
+  fusion:
+    enabled: true
+    type: weighted_sum
+  self_occlusion:
+    dual_branch: false
+    mode: rectangle
+    occluder_root: ./data/occluder_bank
+    use_coco_objects: true
+    use_reid_crops: false
+    max_cache: 1000
+    auto_mask_background: false
+    bg_threshold: 0.08
+    hflip_prob: 0.5
+  realistic_oia:
+    enabled: false
+    prob: 0.45
+    occluder_root: ./data/occluder_bank
+    use_coco_objects: true
+    use_reid_crops: false
+    max_cache: 1000
+    hflip_prob: 0.5
+    auto_mask_background: true
+    bg_threshold: 0.08
+    alpha_min: 0.9
+    alpha_max: 1.0
+    min_visible_ratio: 0.5
+    max_occluded_ratio: 0.45
+    lower_body_prob: 0.55
+    side_body_prob: 0.25
+    mid_body_prob: 0.15
+    random_prob: 0.05
+    strict_class_filter: false
+    allowed_classes:
+    - bicycle
+    - car
+    - motorcycle
+    - bus
+    - truck
+    - bench
+    - chair
+    - fire_hydrant
+    - parking_meter
+    - suitcase
+    - backpack
+    - umbrella
+    - person
+  subcenter_arcface:
+    enabled: false
+    num_subcenters: 3
+    feature_source: raw
+  feature_completion:
+    enabled: false
+    num_layers: 2
+    num_heads: 8
+    mlp_ratio: 4.0
+    dropout: 0.1
+    rel_thresh: 0.35
+    max_tokens: 128
+    apply_to_clean: false
+    apply_in_eval: true
+    soft_eval_blend: true
+    type: self_attention
+  visible_part_descriptor:
+    enabled: false
+    fusion_type: residual
+    alpha: 0.5
+    dropout: 0.1
+    normalize_part_rel: false
+    min_part_reliability: 0.0
+  visible_part_aux:
+    enabled: false
+    hidden_dim: 1024
+    dropout: 0.1
+    normalize_part_rel: false
+    min_part_reliability: 0.0
+  completed_feature:
+    enabled: false
+    hidden_dim: 1024
+    dropout: 0.1
+    use_reliability_weight: false
+    fuse_in_eval: false
+    eval_fusion_beta: 0.5
+  hybrid_occlusion:
+    enabled: false
+    object_prob: 0.3
+    rectangle_prob: 0.7
+  visible_matching:
+    enabled: false
+    topk_ratio: 0.6
+    rel_power: 2.0
+    detach_reliability: true
+    eps: 1.0e-06
+  freestyle_occlusion:
+    enabled: false
+    prob: 0.38
+    max_attempts: 10
+    min_mask_ratio_in_box: 0.08
+    min_occluded_ratio: 0.01
+    vehicle_prob: 0.3
+    bicycle_prob: 0.2
+    vertical_prob: 0.15
+    blob_prob: 0.2
+    side_person_prob: 0.1
+    random_blob_prob: 0.05
+    lower_body_prob: 0.6
+    side_body_prob: 0.2
+    mid_lower_prob: 0.15
+    random_place_prob: 0.05
+    min_area: 0.035
+    max_area: 0.18
+    min_visible_ratio: 0.55
+    max_occluded_ratio: 0.35
+    constant_fill_prob: 0.35
+    lowfreq_noise_prob: 0.35
+    blur_patch_prob: 0.2
+    local_patch_prob: 0.1
+    fill_value: 0.0
+    noise_scale: 1.0
+    smooth_mask: true
+    mask_smooth_kernel: 7
+    curriculum_enabled: true
+    curriculum_start_epoch: 1
+    curriculum_end_epoch: 90
+    start_prob_scale: 0.6
+    end_prob_scale: 1.0
+    start_area_scale: 0.6
+    end_area_scale: 1.0
+  visible_identity:
+    enabled: false
+    topk_ratio: 0.6
+    rel_power: 2.0
+    detach_reliability: true
+    dropout: 0.0
+    eps: 1.0e-06
+  camera_embed:
+    enabled: true
+    num_cameras: 6
+  internal_parser:
+    enabled: false
+  token_layout:
+    mode: legacy
+loss:
+  id:
+    enabled: true
+    name: cross_entropy
+    label_smoothing: 0.1
+    weight: 1.0
+  triplet:
+    enabled: true
+    margin: 0.3
+    weight: 1.0
+    feature_source: raw
+  occluded_triplet:
+    enabled: false
+    weight: 0.3
+    feature_source: raw
+  occlusion:
+    enabled: true
+    weight: 0.5
+  semantic:
+    enabled: true
+    weight: 0.2
+  sparsity:
+    enabled: true
+    target_mean: 0.5
+    weight: 0.1
+  occluded_id:
+    enabled: false
+    weight: 0.3
+  clean_occ_consistency:
+    enabled: false
+    weight: 0.2
+  token_consistency:
+    enabled: false
+    weight: 0.05
+    detach_clean: true
+  subcenter_arcface:
+    enabled: false
+    weight: 0.5
+    scale: 30.0
+    margin: 0.25
+    label_smoothing: 0.0
+    easy_margin: false
+  feature_completion:
+    enabled: false
+    weight: 0.2
+    occluded_weight: 1.0
+    visible_weight: 0.1
+    detach_clean: true
+  visible_part_aux:
+    enabled: false
+    id_weight: 0.3
+    triplet_weight: 0.3
+    occ_id_weight: 0.15
+    occ_triplet_weight: 0.15
+    consistency_enabled: true
+    consistency_weight: 0.1
+    detach_clean: true
+  teacher_distillation:
+    enabled: false
+    teacher_ckpt: ''
+    feature_enabled: true
+    feature_source: raw
+    feature_weight: 0.3
+    logit_enabled: true
+    logit_weight: 0.05
+    temperature: 4.0
+    token_enabled: true
+    student_token_source: completed
+    token_weight: 0.1
+    token_occluded_weight: 1.0
+    token_visible_weight: 0.2
+  completed_id:
+    enabled: false
+    weight: 0.3
+  completed_triplet:
+    enabled: false
+    weight: 0.3
+    feature_source: raw
+  completion_feature_consistency:
+    enabled: false
+    weight: 0.2
+    detach_clean: true
+  cross_modal_triplet:
+    enabled: false
+    weight: 0.3
+  visible_id:
+    enabled: false
+    weight: 0.3
+  visible_triplet:
+    enabled: false
+    weight: 0.3
+    feature_source: raw
+  occ_visible_id:
+    enabled: false
+    weight: 0.2
+  occ_visible_triplet:
+    enabled: false
+    weight: 0.2
+    feature_source: raw
+  visible_clean_occ_consistency:
+    enabled: false
+    weight: 0.15
+    detach_clean: true
+  qg_metric:
+    enabled: false
+    weight: 0.05
+    margin: 0.2
+    q_topk_ratio: 0.4
+    g_topk_ratio: 0.8
+    rel_power: 2.0
+    max_anchors: 48
+    anchor_chunk_size: 4
+    detach_gallery: true
+    normalize_tokens: true
+    use_softplus: true
+    softplus_scale: 0.1
+    use_occ_to_clean: true
+    use_clean_to_clean: false
+    clean_token_source: patch
+    occ_token_source: patch
+optimizer:
+  name: adamw
+  lr: 0.0003
+  weight_decay: 0.0001
+  backbone_lr_mult: 0.1
+scheduler:
+  name: warmup_cosine
+  max_epochs: 140
+  warmup_epochs: 10
+  min_lr: 1.0e-06
+train:
+  print_freq: 20
+  eval_freq: 10
+  save_freq: 10
+  clip_grad: 5.0
+  max_nonfinite_batches_per_epoch: 3
+  resume: null
+evaluation:
+  use_rerank: false
+  normalize_feature: true
+  return_dict: false
+  use_visible_descriptor_matching: false
+  visible_descriptor_matching:
+    alpha: 0.6
+    adaptive_alpha: true
+    alpha_min: 0.45
+    alpha_max: 0.75
+  use_visible_token_matching: false
+  visible_lambda: 0.25
+  visible_topk_ratio: 0.5
+  visible_rel_thresh: 0.3
+  visible_chunk_size: 128
+  rerank_k1: 20
+  rerank_k2: 6
+  rerank_lambda: 0.3
+  use_query_guided_visible_matching: false
+  qg_visible_lambda: 0.2
+  qg_q_topk_ratio: 0.5
+  qg_g_topk_ratio: 0.6
+  qg_q_rel_thresh: 0.3
+  qg_g_rel_thresh: 0.25
+  qg_rel_power: 2.0
+  qg_symmetric_weight: 0.0
+  qg_spatial_weight: 0.05
+  qg_q_chunk_size: 8
+  qg_g_chunk_size: 64
+  use_semantic_visible_part_matching: false
+  svp_part_lambda: 0.2
+  svp_part_topk_ratio: 0.5
+  svp_min_part_reliability: 0.15
+  svp_query_part_thresh: 0.1
+  svp_gallery_part_thresh: 0.1
+  svp_rel_power: 2.0
+  svp_use_soft_assignment: true
+  svp_normalize_part_features: true
+  svp_q_chunk_size: 16
+  svp_g_chunk_size: 128
+  use_adaptive_qg_lambda: false
+  qg_adaptive_min_lambda: 0.88
+  qg_adaptive_max_lambda: 0.98
+  qg_adaptive_rel_thresh: 0.3
+  qg_adaptive_gamma: 0.5
+  qg_adaptive_score_mode: combined
+  qg_adaptive_severity_topk_ratio: 1.0
